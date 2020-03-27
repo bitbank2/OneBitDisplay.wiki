@@ -43,3 +43,5 @@ Text drawing is not as advanced as other features. Currently, OneBitDisplay uses
 **bRender** - Flag indicating if the text will be drawn immediately on the display (true) or just to a backing buffer (false). If no backing buffer is defined, this will be set to true.<br>
 <br>
 
+example - write the words "Hello World" on the first line of the display with the 8x8 font:<br>
+`obdWriteString(&obd, 0,0,0, (char *)"Hello World", FONT_NORMAL, 0, 1);`<br>
