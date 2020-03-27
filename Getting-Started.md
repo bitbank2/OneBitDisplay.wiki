@@ -18,4 +18,24 @@ The simplest displays to connect use I2C since they only require 2 wires for com
 **iType** - The display type defined in OneBitDisplay.h. For I2C, this can be one of the OLED_xxx defines (e.g. OLED_128x64).<br>
 **iAddr** - The I2C address of your display. Most OLEDs are at 0x3C or 0x3D. You can also set this to -1 and it will automatically detect the address of your display (if there is only 1 on the I2C bus).<br>
 **bFlip** - A boolean indicating where the display is in the normal orientation (0) or flipped 180 degrees (1).<br>
+**bInvert** - OLEDs and LCDs have an option to invert the colors. This is implemented in hardware and not done by OneBitDisplay.<br>.
+**bWire** - This parameter tells the library to use hardware I2C (the Wire library) or software (bit-banging of the signals on GPIO pins). For practical purposes, there's not a big difference between the two. On certain MCUs (e.g. AVR), the Wire library limits the max speed to 400Khz even though the display is capable of handling a much faster signal. Some MCUs like the ESP32 have more flexible pin definitions and can do hardware I2C on various pins. In that case, you can specify the specific pin numbers to use. To use the default I2C pins, specify -1 for both SDA and SCL. When bWire is false (0), you must specify valid GPIO pin numbers for SDA and SCL.<br>
+**sda** - As described above, this specifies the GPIO pin number for the SDA signal. If you set bWire to true (1) and want to use the default I2C pins, you can set this to -1.<br>
+**scl** - As described above, this specifies the GPIO pin number for the SCL signal. If you set bWire to true (1) and want to use the default I2C pins, you can set this to -1.<br>
+**reset** - The GPIO pin used to reset the display. Some OLED displays configured for I2C require this signal, others do the reset automatically and don't need it. Set this to -1 if your display doesn't have a reset pin exposed.<br>
+**iSpeed** - The I2C clock speed. 'normal' I2C speed is 100Khz, 'fast' is 400Khz. All of the OLEDs I've tested can handle much faster signals. On ESP32 you can set this as high as 800Khz, on ARM Cortex-M, the MCUs I've tested allow you to specify almost any speed, but the displays usually stop working above 1.6Mhz depending on the wiring and pull-up resistors used.<br>
+<br>
+### Text and Drawing Functions
+Text drawing is not as advanced as other features. Currently, OneBitDisplay uses fixed fonts and only allows drawing them on byte boundaries. There are however some advanced features present such as fine horizontal scrolling and delayed rendering. Here's the one function for drawing text:<br>
+**int obdWriteString(OBDISP *pOBD, int iScrollX, int x, int y, char *szMsg, int iSize, int bInvert, int bRender)**<br>
+**pOBD** - Pointer to a OBDISP structure<br>
+**iScrollX** - A scroll offset representing the number of pixels to scroll the text to the left. For example, if the 8x8 font is used and this value is 4, then the left half of the first character will not be visible.<br>
+**x** - The column to start drawing the text (starting from 0). On a 128x64 display, this value can be 0-127.<br>
+**y** - The byte row to start drawing the text. On a 128x64 display there are 8 byte rows (64/8), so this value can be 0-7.<br>
+**szMsg** - Zero terminated (C String) containing the text to draw. Text which would run off the right edge of the display will continue to be drawn on the next line of word wrap is enabled (see obdSetTextWrap).<br>
+**iSize** - This specifies one of the enumerated font size values (e.g. FONT_NORMAL).<br>
+**bInvert** - Flag to invert the color of the characters and background.<br>
+**bRender** - Flag indicating if the text will be drawn immediately on the display (true) or just to a backing buffer (false). If no backing buffer is defined, this will be set to true.<br>
+<br>
+
 
