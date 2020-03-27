@@ -5,79 +5,41 @@ FONT_STRETCHED 16x16<br>
 FONT_LARGE 16x32<br>
 <br>
 The following is a list of all of the public functions exposed by OneBitDisplay:<br>
-//
-// Initializes the display controller into "page mode" on I2C
-// If SDAPin and SCLPin are not -1, then bit bang I2C on those pins
-// Otherwise use the Wire library.
-// If you don't need to use a separate reset pin, set it to -1
-//
-int obdI2CInit(OBDISP *pOBD, int iType, int iAddr, int bFlip, int bInvert, int bWire, int iSDAPin, int iSCLPin, int iResetPin, int32_t iSpeed);
-//
-// Initialize an SPI version of the display
-//
-void obdSPIInit(OBDISP *pOBD, int iType, int iDC, int iCS, int iReset, int iMOSI, int iCLK, int iLED, int bFlip, int bInvert, int iBitBang, int32_t iSpeed);
 
-//
-// Provide or revoke a back buffer for your OLED graphics
-// This allows you to manage the RAM used by ss_oled on tiny
-// embedded platforms like the ATmega series
-// Pass NULL to revoke the buffer. Make sure you provide a buffer
-// large enough for your display (e.g. 128x64 needs 1K - 1024 bytes)
-//
-void obdSetBackBuffer(OBDISP *pOBD, uint8_t *pBuffer);
-//
-//
-// Sends a command to turn off the OLED display
-//
-void obdShutdown();
-//
-// Sets the brightness (0=off, 255=brightest)
-//
-void obdSetContrast(OBDISP *pOBD, unsigned char ucContrast);
-//
-// Load a 1-bpp Windows bitmap
-// Pass the pointer to the beginning of the BMP file
-// First pass version assumes a full screen bitmap
-//
-int obdLoadBMP(OBDISP *pOBD, uint8_t *pBMP, int bInvert, int bRender);
-//
-// Power up/down the display
-// useful for low power situations
-//
-void obdPower(OBDISP *pOBD, uint8_t bOn);
-//
-// Set the current cursor position
-// The column represents the pixel column (0-127)
-// The row represents the text row (0-7)
-//
-void obdSetCursor(OBDISP *pOBD, int x, int y);
+Initializes a display controller into "page mode" on I2C<br>
+`int obdI2CInit(OBDISP *pOBD, int iType, int iAddr, int bFlip, int bInvert, int bWire, int iSDAPin, int iSCLPin, int iResetPin, int32_t iSpeed);`<br>
 
-//
-// Turn text wrap on or off for the obdWriteString() function
-//
-void obdSetTextWrap(OBDISP *pOBD, int bWrap);
-//
-// Draw a string of normal (8x8), small (6x8) or large (16x32) characters
-// At the given col+row with the given scroll offset. The scroll offset allows you to
-// horizontally scroll text which does not fit on the width of the display. The offset
-// represents the pixels to skip when drawing the text. An offset of 0 starts at the beginning
-// of the text.
-// The system remembers where the last text was written (the cursor position)
-// To continue writing from the last position, set the x,y values to -1
-// The text can optionally wrap around to the next line by calling oledSetTextWrap(true);
-// otherwise text which would go off the right edge will not be drawn and the cursor will
-// be left "off screen" until set to a new position explicitly
-//
-//  Returns 0 for success, -1 for invalid parameter
-//
-int obdWriteString(OBDISP *pOBD, int iScrollX, int x, int y, char *szMsg, int iSize, int bInvert, int bRender);
-//
-// Fill the frame buffer with a byte pattern
-// e.g. all off (0x00) or all on (0xff)
-//
-void obdFill(OBDISP *pOBD, unsigned char ucData, int bRender);
-//
-// Set (or clear) an individual pixel
+Initialize an SPI display controller<br>
+`void obdSPIInit(OBDISP *pOBD, int iType, int iDC, int iCS, int iReset, int iMOSI, int iCLK, int iLED, int bFlip, int bInvert, int iBitBang, int32_t iSpeed);`<br>
+
+Provide or revoke a back buffer for your OLED graphics<br>
+Pass NULL to revoke the buffer. Make sure you provide a buffer large enough for your display (e.g. 128x64 needs 1K - 1024 bytes)<br>
+`void obdSetBackBuffer(OBDISP *pOBD, uint8_t *pBuffer);`<br>
+
+Sets the contrast/brightness (0=off, 255=brightest)<br>
+`void obdSetContrast(OBDISP *pOBD, unsigned char ucContrast);`<br>
+
+Load a 1-bpp Windows bitmap<br>
+Pass the pointer to the beginning of the BMP file header, and the upper left coordinates. Bitmaps too large to display or invalid will return -1<br>
+`int obdLoadBMP(OBDISP *pOBD, uint8_t *pBMP, int bInvert, int bRender);`<br>
+
+Power up/down the display; useful for low power situations<br>
+`void obdPower(OBDISP *pOBD, uint8_t bOn);`<br>
+
+Set the current cursor position; the column represents the pixel column (0-127) and the row represents the text row (0-7). This affects the next call to obdWriteString() if coordinates are not given.<br>
+`void obdSetCursor(OBDISP *pOBD, int x, int y);`<br>
+
+
+Turn text wrap on or off for the obdWriteString() function<br>
+`void obdSetTextWrap(OBDISP *pOBD, int bWrap);`<br>
+
+Draw a string of characters at the given col+row with the given scroll offset. The scroll offset allows you to  horizontally scroll text which does not fit on the width of the display. The offset represents the pixels to skip when drawing the text. An offset of 0 starts at the beginning of the text. The system remembers where the last text was written (the cursor position). To continue writing from the last position, set the x,y values to -1. The text can optionally wrap around to the next line by calling oledSetTextWrap(1), otherwise text which would go off the right edge will not be drawn and the cursor will be left "off screen" until set to a new position explicitly. Returns 0 for success, -1 for invalid parameter<br>
+`int obdWriteString(OBDISP *pOBD, int iScrollX, int x, int y, char *szMsg, int iSize, int bInvert, int bRender);`<br>
+
+Fill the frame buffer with a byte pattern; e.g. all off (0x00) or all on (0xff)<br>
+`void obdFill(OBDISP *pOBD, unsigned char ucData, int bRender);`<br>
+
+Set (or clear) an individual pixel
 // The local copy of the frame buffer is used to avoid
 // reading data from the display controller
 // (which isn't possible in most configurations)
