@@ -39,110 +39,73 @@ Draw a string of characters at the given col+row with the given scroll offset. T
 Fill the frame buffer with a byte pattern; e.g. all off (0x00) or all on (0xff)<br>
 `void obdFill(OBDISP *pOBD, unsigned char ucData, int bRender);`<br>
 
-Set (or clear) an individual pixel
-// The local copy of the frame buffer is used to avoid
-// reading data from the display controller
-// (which isn't possible in most configurations)
-// This function needs the USE_BACKBUFFER macro to be defined
-// otherwise, new pixels will erase old pixels within the same byte
-//
-int obdSetPixel(OBDISP *pOBD, int x, int y, unsigned char ucColor, int bRender);
-//
-// Dump an entire custom buffer to the display
-// useful for custom animation effects
-//
-void obdDumpBuffer(OBDISP *pOBD, uint8_t *pBuffer);
-//
-// Render a window of pixels from a provided buffer or the library's internal buffer
-// to the display. The row values refer to byte rows, not pixel rows due to the memory
-// layout of OLEDs. Pass a src pointer of NULL to use the internal backing buffer
-// returns 0 for success, -1 for invalid parameter
-//
-int obdDrawGFX(OBDISP *pOBD, uint8_t *pSrc, int iSrcCol, int iSrcRow, int iDestCol, int iDestRow, int iWidth, int iHeight, int iSrcPitch);
-//
-// Draw a line between 2 points
-//
-void obdDrawLine(OBDISP *pOBD, int x1, int y1, int x2, int y2, uint8_t ucColor, int bRender);
-//
-// Play a frame of animation data
-// The animation data is assumed to be encoded for a full frame of the display
-// Given the pointer to the start of the compressed data,
-// it returns the pointer to the start of the next frame
-// Frame rate control is up to the calling program to manage
-// When it finishes the last frame, it will start again from the beginning
-//
-uint8_t * obdPlayAnimFrame(OBDISP *pOBD, uint8_t *pAnimation, uint8_t *pCurrent, int iLen);
+Set (or clear) an individual pixel. The local copy of the frame buffer is used to avoid reading data from the display controller (which isn't possible in most configurations). This function needs a backbuffer to be defined
+otherwise, new pixels will erase old pixels within the same byte.<br>
 
-//
-// Scroll the internal buffer by 1 scanline (up/down)
-// width is in pixels, lines is group of 8 rows
-// Returns 0 for success, -1 for invalid parameter
-//
-int obdScrollBuffer(OBDISP *pOBD, int iStartCol, int iEndCol, int iStartRow, int iEndRow, int bUp);
-// Draw a sprite of any size in any position
-// If it goes beyond the left/right or top/bottom edges
-// it's trimmed to show the valid parts
-// This function requires a back buffer to be defined
-// The priority color (0 or 1) determines which color is painted
-// when a 1 is encountered in the source image.
-// e.g. when 0, the input bitmap acts like a mask to clear
-// the destination where bits are set.
-//
-void obdDrawSprite(OBDISP *pOBD, uint8_t *pSprite, int cx, int cy, int iPitch, int x, int y, uint8_t iPriority);
-//
-// Draw a 16x16 tile in any of 4 rotated positions
-// Assumes input image is laid out like "normal" graphics with
-// the MSB on the left and 2 bytes per line
-// On AVR, the source image is assumed to be in FLASH memory
-// The function can draw the tile on byte boundaries, so the x value
-// can be from 0 to 112 and y can be from 0 to 6
-//
-void obdDrawTile(OBDISP *pOBD, const uint8_t *pTile, int x, int y, int iRotation, int bInvert, int bRender);
-//
-// Draw an outline or filled ellipse
-//
-void obdEllipse(OBDISP *pOBD, int iCenterX, int iCenterY, int32_t iRadiusX, int32_t iRadiusY, uint8_t ucColor, uint8_t bFilled);
-//
-// Draw an outline or filled rectangle
-//
-void obdRectangle(OBDISP *pOBD, int x1, int y1, int x2, int y2, uint8_t ucColor, uint8_t bFilled);
+`int obdSetPixel(OBDISP *pOBD, int x, int y, unsigned char ucColor, int bRender);`<br>
 
-//
-// Turn the LCD backlight on or off
-//
-void obdBacklight(OBDISP *pODB, int bOn);
+Render a window of pixels from a provided buffer or the library's internal buffer to the display. The row values refer to byte rows, not pixel rows due to the memory layout of OLEDs. Pass a src pointer of NULL to use the internal backing buffer<br>
+Returns 0 for success, -1 for invalid parameter<br>
+`void obdDumpBuffer(OBDISP *pOBD, uint8_t *pBuffer);`<br>
 
-//
-// Menu functions
-//
-// Initialize the simple menu structure
-int obdMenuInit(OBDISP *pOBD, SIMPLEMENU *sm, char **pText, int iFontSize, int bCenter, int btnUp, int btnDn, int btnEnter, int iPressedState, int bIsRotary);
-//
-// Erase the display and show the given menu
-//
-void obdMenuShow(SIMPLEMENU *sm, int iItem);
-//
-// Set a callback function to return custom info/status
-// for each menu item
-//
-void obdMenuSetCallback(SIMPLEMENU *sm, SIMPLECALLBACK pfnCallBack);
-//
-// Display the text of a single menu item
-// optionally erases what's under it to prevent left-over text when the length changes
-//
-void obdMenuShowItem(OBDISP *pOBD, int x, int y, char *szText, int bInvert, int bErase, int iFontSize, int bRender);
-//
-// Change the menu index incrementally
-// redraws the minimum amount of screen to show the new info
-// (this prevents flicker/flash and saves battery life)
-// returns the new menu index
-//
-int obdMenuDelta(SIMPLEMENU *sm, int iDelta);
-//
-// With the given setup, check for button presses
-// and act accordingly
-// returns -1 for normal interactions and the menu item index if the user presses the ENTER button
-//
-int obdMenuRun(SIMPLEMENU *sm);
+Render a sprite/rectangle of pixels from a provided buffer to the display. The row values refer to byte rows, not pixel rows due to the memory layout of OLEDs.<br>
+Returns 0 for success, -1 for invalid parameter<br>
 
+`int obdDrawGFX(OBDISP *pOBD, uint8_t *pSrc, int iSrcCol, int iSrcRow, int iDestCol, int iDestRow, int iWidth, int iHeight, int iSrcPitch);`<br>
 
+Draw a line between 2 points<br>
+`void obdDrawLine(OBDISP *pOBD, int x1, int y1, int x2, int y2, uint8_t ucColor, int bRender);`<br>
+
+Play a frame of animation data. The animation data is assumed to be encoded for a full frame of the display. Given the pointer to the start of the compressed data, it returns the pointer to the start of the next frame. Frame rate control is up to the calling program to manage. When it finishes the last frame, it will start again from the beginning.<br>
+
+`uint8_t * obdPlayAnimFrame(OBDISP *pOBD, uint8_t *pAnimation, uint8_t *pCurrent, int iLen);`<br>
+
+Scroll the internal buffer by 1 scanline (up/down), width is in pixels, lines is group of 8 rows.<br>
+Returns 0 for success, -1 for invalid parameter<br>
+
+`int obdScrollBuffer(OBDISP *pOBD, int iStartCol, int iEndCol, int iStartRow, int iEndRow, int bUp);`<br>
+
+Draw a sprite of any size in any position. If it goes beyond the left/right or top/bottom edges, it's trimmed to show the valid parts. This function requires a back buffer to be defined. The priority color (0 or 1) determines which color is painted when a 1 is encountered in the source image; e.g. when 0, the input bitmap acts like a mask to clear the destination where bits are set.<br>
+
+`void obdDrawSprite(OBDISP *pOBD, uint8_t *pSprite, int cx, int cy, int iPitch, int x, int y, uint8_t iPriority);`<br>
+
+Draw a 16x16 tile in any of 4 rotated positions. Assumes input image is laid out like "normal" graphics with the MSB on the left and 2 bytes per line. On AVR, the source image is assumed to be in FLASH memory. The function can draw the tile on byte boundaries, so the x value can be from 0 to 112 and y can be from 0 to 6.
+
+`void obdDrawTile(OBDISP *pOBD, const uint8_t *pTile, int x, int y, int iRotation, int bInvert, int bRender);`<br>
+
+Draw an outline or filled ellipse. If the X and Y radius are equal, it will draw a perfect circle.<br>
+
+`void obdEllipse(OBDISP *pOBD, int iCenterX, int iCenterY, int32_t iRadiusX, int32_t iRadiusY, uint8_t ucColor, uint8_t bFilled);`<br>
+
+Draw an outline or filled rectangle<br>
+
+`void obdRectangle(OBDISP *pOBD, int x1, int y1, int x2, int y2, uint8_t ucColor, uint8_t bFilled);`<br>
+
+Turn the LCD backlight on or off<br>
+
+`void obdBacklight(OBDISP *pODB, int bOn);`<br>
+
+### Menu functions
+
+Initialize the simple menu structure<br>
+`int obdMenuInit(OBDISP *pOBD, SIMPLEMENU *sm, char **pText, int iFontSize, int bCenter, int btnUp, int btnDn, int btnEnter, int iPressedState, int bIsRotary);`<br>
+
+Erase the display and show the given menu<br>
+
+`void obdMenuShow(SIMPLEMENU *sm, int iItem);`<br>
+
+Set a callback function to return custom info/status for each menu item
+
+`void obdMenuSetCallback(SIMPLEMENU *sm, SIMPLECALLBACK pfnCallBack);
+
+Display the text of a single menu item, optionally erases what's under it to prevent left-over text when the length changes.<br>
+
+`void obdMenuShowItem(OBDISP *pOBD, int x, int y, char *szText, int bInvert, int bErase, int iFontSize, int bRender);`<br>
+
+Change the menu index incrementally redraws the minimum amount of screen to show the new info (this prevents flicker/flash and saves battery life); returns the new menu index<br>
+
+`int obdMenuDelta(SIMPLEMENU *sm, int iDelta);`<br>
+
+With the given setup, check for button presses and act accordingly. Returns -1 for normal interactions and returns the menu item index if the user presses the ENTER button.<br>
+
+`int obdMenuRun(SIMPLEMENU *sm);`<br>
