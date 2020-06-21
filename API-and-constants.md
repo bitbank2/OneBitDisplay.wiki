@@ -42,6 +42,9 @@ This function returns the width, top line and bottom line of a given Adafruit_GF
 Draw a string of characters at the given col+row with the given scroll offset. The scroll offset allows you to  horizontally scroll text which does not fit on the width of the display. The offset represents the pixels to skip when drawing the text. An offset of 0 starts at the beginning of the text. The system remembers where the last text was written (the cursor position). To continue writing from the last position, set the x,y values to -1. The text can optionally wrap around to the next line by calling oledSetTextWrap(1), otherwise text which would go off the right edge will not be drawn and the cursor will be left "off screen" until set to a new position explicitly. Returns 0 for success, -1 for invalid parameter<br>
 `int obdWriteString(OBDISP *pOBD, int iScrollX, int x, int y, char *szMsg, int iSize, int bInvert, int bRender);`<br>
 
+Draw a string with scaling. The scale factor (x & y) are unsigned 16-bit values which represent a fraction. The value 256 equals 1:1 (original size). To draw at 250% scale, you would use a value of 640 (256 x 2.5). For now, this only supports the FONT_SMALL and FONT_NORMAL sizes. Depending on the demand, I may implement this for all types of font drawing.<br>
+`int obdScaledString(OBDISP *pOBD, int x, int y, char *szMsg, int iSize, int bInvert, int iXScale, int iYScale);`<br>
+
 Fill the frame buffer with a byte pattern; e.g. all off (0x00) or all on (0xff)<br>
 `void obdFill(OBDISP *pOBD, unsigned char ucData, int bRender);`<br>
 
