@@ -53,3 +53,5 @@ This is the proportional font drawing function and text box measurement function
 Here's an example of writing some text in a custom font:<br>
 `obdWriteStringCustom(&obd, (GFXfont *)&FreeSerif12pt7b, 0, 16, (char *)"Hello World",1);`<br>
 
+### Sharp Memory LCDs
+Due to the way that these LCDs manage memory, it's not possible to update anything less than an entire row at a time. For this reason, all of the drawing functions (e.g. text, circles, lines) will only function if you define a back buffer for your display. The drawing functions will only draw into memory and not update the display. When you are ready to display your content, you must call `obdDumpBuffer()`. If your MCU doesn't have enough memory to allocate a back buffer, there is another option. The `obdWriteLCDLine()` function allows you to write a single line of pixels at a time without needing an entire back buffer. For the 400x240 LCD you only need to provide 50 bytes of pixels at a time.<br>
