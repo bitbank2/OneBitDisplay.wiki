@@ -54,8 +54,10 @@ otherwise, new pixels will erase old pixels within the same byte.<br>
 `int obdSetPixel(OBDISP *pOBD, int x, int y, unsigned char ucColor, int bRender);`<br>
 
 Render a window of pixels from a provided buffer or the library's internal buffer to the display. The row values refer to byte rows, not pixel rows due to the memory layout of OLEDs. Pass a src pointer of NULL to use the internal backing buffer<br>
-Returns 0 for success, -1 for invalid parameter<br>
 `void obdDumpBuffer(OBDISP *pOBD, uint8_t *pBuffer);`<br>
+
+Write a single row of pixels to a Sharp Memory LCD. This function is only for memory LCDs since they must be updated a whole line at a time. The number of bytes in the buffer **must** be equal to the display width divided by 8. For example. For the 400x240 LCD, you must provide 50 bytes of pixel data (an entire line) when you use this function. This limit is due to the way the Sharp LCDs work and cannot be changed.The bytes are laid out left to right with the MSB on the left. For example, pixel 0 of the line is bit 7 (0x80) of the first byte. The data is sent directly to the LCD and does not modify the back buffer.<br>
+`void obdWriteLCDLine(OBDISP *pOBD, uint8_t *pBuffer, int iLine);`<br>
 
 Render a sprite/rectangle of pixels from a provided buffer to the display. The row values refer to byte rows, not pixel rows due to the memory layout of OLEDs.<br>
 Returns 0 for success, -1 for invalid parameter<br>
