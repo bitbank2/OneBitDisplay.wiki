@@ -1,8 +1,9 @@
 The font size enumerated values:<br>
-FONT_SMALL 6x8<br>
-FONT_NORMAL 8x8<br>
-FONT_STRETCHED 16x16<br>
-FONT_LARGE 16x32<br>
+FONT_6x8<br>
+FONT_8x8<br>
+FONT_12x16<br>
+FONT_16x16<br>
+FONT_16x32<br>
 <br>
 The following is a list of all of the public functions exposed by OneBitDisplay:<br>
 
