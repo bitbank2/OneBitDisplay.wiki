@@ -97,7 +97,7 @@ Turn the LCD backlight on or off<br>
 
 `void obdBacklight(OBDISP *pODB, int bOn);`<br>
 
-Copy/convert the bitmap backing buffer into any other format/orientation. The internal format of bitmap memory mimics that of OLED/LCD displays - bytes are oriented vertically with the least significant bit at the top. Many raster displays have the bytes laid out horizontally with the most significant bit on the left. Any combination is possible with obdCopy() as well as horizontal and vertical mirroring and rotating by 90 degrees. By combining the rotation flag with f_flip and v_flip, it's possible to create output at all 4 angles (0, 90, 180, 270).<br>
+Copy/convert the bitmap backing buffer into any other format/orientation. The internal format of bitmap memory mimics that of OLED/LCD displays - bytes are oriented vertically with the least significant bit at the top. Many raster displays have the bytes laid out horizontally with the most significant bit on the left. Any combination is possible with obdCopy() as well as horizontal and vertical mirroring and rotating by 90 degrees. By combining the rotation flag with h_flip and v_flip, it's possible to create output at all 4 angles (0, 90, 180, 270).<br>
 The following constant flags can be combined to specify the output format:<br>
 Bit / Byte direction options -<br>
 OBD_LSB_FIRST     0x001<br>
