@@ -97,8 +97,23 @@ Turn the LCD backlight on or off<br>
 
 `void obdBacklight(OBDISP *pODB, int bOn);`<br>
 
+Copy/convert the bitmap backing buffer into any other format/orientation. The internal format of bitmap memory mimics that of OLED/LCD displays - bytes are oriented vertically with the least significant bit at the top. Many raster displays have the bytes laid out horizontally with the most significant bit on the left. Any combination is possible with obdCopy() as well as horizontal and vertical mirroring and rotating by 90 degrees. By combining the rotation flag with f_flip and v_flip, it's possible to create output at all 4 angles (0, 90, 180, 270).<br>
+The following constant flags can be combined to specify the output format:<br>
+Bit / Byte direction options -<br>
+OBD_LSB_FIRST     0x001<br>
+OBD_MSB_FIRST     0x002<br>
+OBD_VERT_BYTES    0x004<br>
+OBD_HORZ_BYTES    0x008<br>
+Orientation options -<br>
+OBD_ROTATE_90     0x010<br>
+OBD_FLIP_VERT     0x020<br>
+OBD_FLIP_HORZ     0x040<br>
+OBD_INVERT        0x080<br>
+
+`void obdCopy(OBDISP *pODB, int iFlags, uint8_t *pDest);`<br>
+
 ### The memory layout
-If you define a back buffer for your display, the memory layout will be the same as that of OLED/LCD displays. That is, from lower to higher addresses tracks from left to right. Each column is a byte and each pixel is a single bit where the LSB (least significant bit) represents the top row. For example, if the first byte of your buffer contains the value 0xc0, this means that pixels (0,0) and (0,1) are 'lit' and pixels (0,2) through (0,7) are not lit. This same memory layout is used for the back buffer of the Sharp Memory LCDs even though their internal memory layout is different. The obdDumpBuffer() function will translate the data to look correct on Sharp memory LCDs.<br>
+If you define a back buffer for your display or use a virtual display (LCD_VIRTUAL), the memory layout will be the same as that of OLED/LCD displays. That is, from lower to higher addresses tracks from left to right. Each column is a byte and each pixel is a single bit where the LSB (least significant bit) represents the top row. For example, if the first byte of your buffer contains the value 0xc0, this means that pixels (0,0) and (0,1) are 'lit' and pixels (0,2) through (0,7) are not lit. This same memory layout is used for the back buffer of the Sharp Memory LCDs even though their internal memory layout is different. The obdDumpBuffer() function will translate the data to look correct on Sharp memory LCDs. To use the memory with output devices that have a different memory layout, you can use the obdCopy() function to create output in any orientation (rotated, flipped), any bit direction (LSB first / MSB first) and any byte orientation (horizontal or vertical).<br>
 
 ### Menu functions
 
