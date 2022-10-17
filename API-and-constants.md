@@ -1,17 +1,94 @@
-The font size enumerated values:<br>
-FONT_6x8<br>
-FONT_8x8<br>
-FONT_12x16<br>
-FONT_16x16<br>
-FONT_16x32<br>
-<br>
-The following is a list of all of the public functions exposed by OneBitDisplay:<br>
+The OneBitDisplay library is based completely on C99 code and has a C++ wrapper class on top. Both the C and C++ APIs are equally valid for use in projects on embedded, Linux or PC.<br>
+Here is the C++ class definition:<br>
+```class ONE_BIT_DISPLAY : public Print
+{
+  public:
+    ONE_BIT_DISPLAY() { memset(&_obd, 0, sizeof(_obd)); _obd.iFG = OBD_BLACK; _obd.render = 1; _obd.type = OLED_128x64; _obd.iSpeed = 400000;}
+    void SPIbegin(int iType = OLED_128x64, int32_t iSpeed = 2000000);
+    void setSPIPins(int iCS, int iMOSI, int iSCLK, int iDC, int iReset=-1, int iLED=-1);
+    void setI2CPins(int iSDA, int iSCL, int iReset=-1);
+    BBI2C *getBB();
+    void setBB(BBI2C *pBB);
+    void setFlags(int iFlags);
+    void setContrast(uint8_t ucContrast);
+    void display(bool bRefresh = true);
+    void displayFast();
+    void displayPartial(int x, int y, int w, int h, uint8_t *pBuffer = NULL);
+    void setBitBang(bool bBitBang);
+    void setRender(bool bRAMOnly);
+    int I2Cbegin(int iType=OLED_128x64, int iAddr=-1, int32_t iSpeed=400000);
+    void setRotation(int iAngle);
+    uint8_t getRotation(void);
+    void fillScreen(int iColor);
+    void setBuffer(uint8_t *pBuffer);
+    bool allocBuffer(void);
+    void * getBuffer(void);
+    void freeBuffer(void);
+    void setScroll(bool bScroll);
+    void setTextSize(uint8_t s);
+    void setTextSize(uint8_t sx, uint8_t sy);
+    void drawPixel(int16_t x, int16_t y, uint16_t color);
+    void drawSprite(uint8_t *pSprite, int cx, int cy, int iPitch, int x, int y, uint8_t iPriority);
+    void drawTile(const uint8_t *pTile, int x, int y, int iRotation, int bInvert, int bRender);
+    void fillRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color);
+    void setTextColor(int iFG, int iBG = -1);
+    void setCursor(int x, int y);
+    void setPower(bool bOn);
+    int loadBMP(uint8_t *pBMP, int x, int y, int iFG, int iBG);
+    int loadBMP3(uint8_t *pBMP, int x, int y);
+    int16_t getCursorX(void);
+    int16_t getCursorY(void);
+    void wake(void);
+    void sleep(void);
+    void getTextBounds(const char *string, int16_t x, int16_t y, int16_t *x1, int16_t *y1, uint16_t *w, uint16_t *h);
+    void getTextBounds(const String &str, int16_t x, int16_t y, int16_t *x1, int16_t *y1, uint16_t *w, uint16_t *h);
+    void setTextWrap(bool bWrap);
+    void setFont(int iFont);
+    void setFreeFont(const GFXfont *pFont);
+    int16_t height(void);
+    int16_t width(void);
+    void setPosition(int x, int y, int w, int h);
+    void pushPixels(uint8_t *pPixels, int iCount);
+    void pushImage(int x, int y, int w, int h, uint16_t *pixels);
+    void drawLine(int x1, int y1, int x2, int y2, int iColor);
+    void drawRect(int16_t x, int16_t y, int16_t w, int16_t h, uint16_t color);
+    void drawCircle(int32_t x, int32_t y, int32_t r, uint32_t color);
+    void fillCircle(int32_t x, int32_t y, int32_t r, uint32_t color);
+    void drawEllipse(int16_t x, int16_t y, int32_t rx, int32_t ry, uint16_t color);
+    void fillEllipse(int16_t x, int16_t y, int32_t rx, int32_t ry, uint16_t color);
+#ifdef _LINUX_
+    void print(const char *pString);
+    void println(const char *pString);
+    void print(int, int);
+    void println(int, int);
+    void print(const string &);
+    void println(const string &);
+    size_t write(uint8_t ucChar);
+    void delayMicroseconds(int iTime);
+#else
+#ifndef __AVR__
+    using Print::write;
+    virtual size_t write(uint8_t);
+#endif // !__AVR__
+#endif // _LINUX_
 
-Initializes a display controller into "page mode" on I2C<br>
+  private:
+    OBDISP _obd;
+}; // class BB_SPI_LCD
+```
+Since the Print class doesn't exist on Linux, I wrote work-alike functions to take its place.<br>
+Here are the C++ class methods described in detail, along with the C equivalent:<br>
+
+Initializes an I2C display controller (C method):<br>
 `int obdI2CInit(OBDISP *pOBD, int iType, int iAddr, int bFlip, int bInvert, int bWire, int iSDAPin, int iSCLPin, int iResetPin, int32_t iSpeed);`<br>
+`void setI2CPins(int iSDA, int iSCL, int iReset=-1);`<br>
+`int I2Cbegin(int iType=OLED_128x64, int iAddr=-1, int32_t iSpeed=400000);`<br>
 
-Initialize an SPI display controller<br>
+Initialize an SPI display controller (C method):<br>
 `void obdSPIInit(OBDISP *pOBD, int iType, int iDC, int iCS, int iReset, int iMOSI, int iCLK, int iLED, int bFlip, int bInvert, int iBitBang, int32_t iSpeed);`<br>
+(C++ method):<br>
+`void setSPIPins(int iCS, int iMOSI, int iSCLK, int iDC, int iReset=-1, int iLED=-1);`<br>
+`void SPIbegin(int iType = OLED_128x64, int32_t iSpeed = 2000000);`<br>
 
 Provide or revoke a back buffer for your OLED graphics<br>
 Pass NULL to revoke the buffer. Make sure you provide a buffer large enough for your display (e.g. 128x64 needs 1K - 1024 bytes)<br>
@@ -115,27 +192,10 @@ OBD_INVERT        0x080<br>
 ### The memory layout
 If you define a back buffer for your display or use a virtual display (LCD_VIRTUAL), the memory layout will be the same as that of OLED/LCD displays. That is, from lower to higher addresses tracks from left to right. Each column is a byte and each pixel is a single bit where the LSB (least significant bit) represents the top row. For example, if the first byte of your buffer contains the value 0xc0, this means that pixels (0,0) and (0,1) are 'lit' and pixels (0,2) through (0,7) are not lit. This same memory layout is used for the back buffer of the Sharp Memory LCDs even though their internal memory layout is different. The obdDumpBuffer() function will translate the data to look correct on Sharp memory LCDs. To use the memory with output devices that have a different memory layout, you can use the obdCopy() function to create output in any orientation (rotated, flipped), any bit direction (LSB first / MSB first) and any byte orientation (horizontal or vertical).<br>
 
-### Menu functions
-
-Initialize the simple menu structure<br>
-`int obdMenuInit(OBDISP *pOBD, SIMPLEMENU *sm, char **pText, int iFontSize, int bCenter, int btnUp, int btnDn, int btnEnter, int iPressedState, int bIsRotary);`<br>
-
-Erase the display and show the given menu<br>
-
-`void obdMenuShow(SIMPLEMENU *sm, int iItem);`<br>
-
-Set a callback function to return custom info/status for each menu item
-
-`void obdMenuSetCallback(SIMPLEMENU *sm, SIMPLECALLBACK pfnCallBack);
-
-Display the text of a single menu item, optionally erases what's under it to prevent left-over text when the length changes.<br>
-
-`void obdMenuShowItem(OBDISP *pOBD, int x, int y, char *szText, int bInvert, int bErase, int iFontSize, int bRender);`<br>
-
-Change the menu index incrementally redraws the minimum amount of screen to show the new info (this prevents flicker/flash and saves battery life); returns the new menu index<br>
-
-`int obdMenuDelta(SIMPLEMENU *sm, int iDelta);`<br>
-
-With the given setup, check for button presses and act accordingly. Returns -1 for normal interactions and returns the menu item index if the user presses the ENTER button.<br>
-
-`int obdMenuRun(SIMPLEMENU *sm);`<br>
+The font size enumerated values:<br>
+FONT_6x8<br>
+FONT_8x8<br>
+FONT_12x16<br>
+FONT_16x16<br>
+FONT_16x32<br>
+<br>
