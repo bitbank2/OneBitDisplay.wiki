@@ -25,6 +25,7 @@ Here is the C++ class definition:<br>
     void * getBuffer(void);
     void freeBuffer(void);
     void setScroll(bool bScroll);
+    void setTextWrap(bool bOn);
     void setTextSize(uint8_t s);
     void setTextSize(uint8_t sx, uint8_t sy);
     void drawPixel(int16_t x, int16_t y, uint16_t color);
@@ -76,43 +77,68 @@ Here is the C++ class definition:<br>
     OBDISP _obd;
 }; // class BB_SPI_LCD
 ```
-Since the Print class doesn't exist on Linux, I wrote work-alike functions to take its place.<br>
+The Print class is unique to Arduino and doesn't exist on Linux; I wrote work-alike functions to take its place on non-Arduino targets.<br>
 Here are the C++ class methods described in detail, along with the C equivalent:<br>
 
 Initializes an I2C display controller (C method):<br>
 `int obdI2CInit(OBDISP *pOBD, int iType, int iAddr, int bFlip, int bInvert, int bWire, int iSDAPin, int iSCLPin, int iResetPin, int32_t iSpeed);`<br>
+(C++ methods):<br>
 `void setI2CPins(int iSDA, int iSCL, int iReset=-1);`<br>
 `int I2Cbegin(int iType=OLED_128x64, int iAddr=-1, int32_t iSpeed=400000);`<br>
-
+Both methods use the value -1 to indicate default displays (SSD1306 128x64), dynamically find the address (0x3C or 0x3D), and default I2C pins (defined in Arduino for the target board).<br><br>
+ 
 Initialize an SPI display controller (C method):<br>
 `void obdSPIInit(OBDISP *pOBD, int iType, int iDC, int iCS, int iReset, int iMOSI, int iCLK, int iLED, int bFlip, int bInvert, int iBitBang, int32_t iSpeed);`<br>
-(C++ method):<br>
+(C++ methods):<br>
 `void setSPIPins(int iCS, int iMOSI, int iSCLK, int iDC, int iReset=-1, int iLED=-1);`<br>
 `void SPIbegin(int iType = OLED_128x64, int32_t iSpeed = 2000000);`<br>
+Similar to the I2C methods, -1 indicates default values for the display type, SPI pins, and absence of reset/led pins.<br><br>
 
-Provide or revoke a back buffer for your OLED graphics<br>
+Provide or revoke a back buffer. Many operations work by directly drawing on the display buffer without a local copy, but there are limitations. For target systems like AVR which may not have sufficient RAM to hold the entire frame buffer, all display types can draw text, lines, and BMP images.<br>
 Pass NULL to revoke the buffer. Make sure you provide a buffer large enough for your display (e.g. 128x64 needs 1K - 1024 bytes)<br>
 `void obdSetBackBuffer(OBDISP *pOBD, uint8_t *pBuffer);`<br>
+`void obdAllocBuffer(OBDISP *pOBD);`<br>
+(C++ methods):<br>
+`void setBuffer(uint8_t *pBuffer);` - provide your own buffer<br>
+`bool allocBuffer(void);` - use malloc() to allocate an internal buffer<br><br>
 
 Sets the contrast/brightness (0=off, 255=brightest)<br>
+(C method):<br>
 `void obdSetContrast(OBDISP *pOBD, unsigned char ucContrast);`<br>
+(C++ method):<br>
+`void setContrast(uint8_t ucContrast);`<br><br>
 
-Load a 1-bpp Windows bitmap<br>
-Pass the pointer to the beginning of the BMP file header, and the upper left coordinates. Bitmaps too large to display or invalid will return -1<br>
+Load a 1-bpp Windows bitmap (BMP file)<br>
+Pass the pointer to the beginning of the BMP file header, and the upper left coordinates. Bitmaps too large to display or invalid will return -1. Black/White/Red e-paper displays support loading 4-bit (16-color) image files. The code will do a best effort to match the colors to the closest display color.<br>
+(C method):<br>
 `int obdLoadBMP(OBDISP *pOBD, uint8_t *pBMP, int bInvert, int bRender);`<br>
+(C++ methods):<br>
+`int loadBMP(uint8_t *pBMP, int x, int y, int iFG, int iBG);`<br>
+`int loadBMP3(uint8_t *pBMP, int x, int y);`<br>
 
-Power up/down the display; useful for low power situations<br>
+Power up/down the LCD or OLED display; useful for low power situations<br>
+(C method):<br>
 `void obdPower(OBDISP *pOBD, uint8_t bOn);`<br>
+(C++ method):<br>
+`void setPower(bool bOn);`<br><br>
 
-Set the current cursor position; the column represents the pixel column (0-127) and the row represents the text row (0-7). This affects the next call to obdWriteString() if coordinates are not given.<br>
+Set the current cursor position; the coordinates represent the pixel column and row. The cursor position affects only text drawing. When drawing using the internal fonts, the y coordinate will be rounded to a multiple of 8 due to the internal byte layout of graphics memory.<br>
+(C method):<br>
 `void obdSetCursor(OBDISP *pOBD, int x, int y);`<br>
+(C++ method):<br>
+`void setCursor(int x, int y);`<br><br>
 
-
-Turn text wrap on or off for the obdWriteString() function<br>
+Turn text wrap on or off<br>
+(C method):<br>
 `void obdSetTextWrap(OBDISP *pOBD, int bWrap);`<br>
+(C++ method):<br>
+`void setTextWrap(bool bOn);`<br><br>
 
-Draw a string of Adafruit_GFX compatible text (bitmap fonts) at the given x,y coordinates. This function only draws into a backbuffer (for now). You supply it with a pointer to the font descriptor and the font active pixels (not background cell) will be drawn in the given color (0/1).<br>
+Draw a string of Adafruit_GFX compatible text (bitmap fonts) at the given x,y coordinates. You supply it with a pointer to the font descriptor and the font active pixels (not background cell) will be drawn in the given color.<br>
+(C method):<br>
 `int obdWriteStringCustom(OBDISP *pOBD, GFXfont *pFont, int x, int y, char *szMsg, uint8_t ucColor);`<br>
+(C++ methods):<br>
+All of the C++ text functions will use the currently selected font, so if a custom font is selected, it will be used.<br>
 
 This function returns the width, top line and bottom line of a given Adafruit_GFX compatible line of text. The top and bottom line values are relative to a baseline (Y value of 0) passed to obdWriteStringCustom(). The top value will be negative.<br>
 `void obdGetStringBox(GFXfont *pFont, char *szMsg, int *width, int *top, int *bottom);`<br>
@@ -123,44 +149,60 @@ Draw a string of characters at the given col+row with the given scroll offset. T
 Draw a string with scaling. The scale factor (x & y) are unsigned 16-bit values which represent a fraction. The value 256 equals 1:1 (original size). To draw at 250% scale, you would use a value of 640 (256 x 2.5). For now, this only supports the FONT_6x8 and FONT_8x8 sizes. Depending on the demand, I may implement this for all types of font drawing. The last parameter represents the drawing direction and can be one of the following four values: ROT_0, ROT_90, ROT_180, ROT_270. Since this allows drawing of any size text on any pixel boundaries, it requires a backing buffer and can only draw into RAM.<br>
 `int obdScaledString(OBDISP *pOBD, int x, int y, char *szMsg, int iSize, int bInvert, int iXScale, int iYScale, int iRotation);`<br>
 
-Fill the frame buffer with a byte pattern; e.g. all off (0x00) or all on (0xff)<br>
-`void obdFill(OBDISP *pOBD, unsigned char ucData, int bRender);`<br>
+Fill the frame buffer with a byte pattern or predefined color. For e-paper, the color has more significance because red is sent to a second memory plane.<br>
+(C method):<br>
+`void obdFill(OBDISP *pOBD, uint8_t ucData, int bRender);`<br>
+(C++ method):<br>
+`void fillScreen(uint8_t ucData);`<br><br>
 
 Set (or clear) an individual pixel. The local copy of the frame buffer is used to avoid reading data from the display controller (which isn't possible in most configurations). This function needs a backbuffer to be defined
 otherwise, new pixels will erase old pixels within the same byte.<br>
+(C method):<br>
+`int obdSetPixel(OBDISP *pOBD, int x, int y, uint8_t ucColor, int bRender);`<br>
+(C++ method):<br>
+`int drawPixel(int x, int y, uint8_t ucColor);`<br><br>
 
-`int obdSetPixel(OBDISP *pOBD, int x, int y, unsigned char ucColor, int bRender);`<br>
-
-Render a window of pixels from a provided buffer or the library's internal buffer to the display. The row values refer to byte rows, not pixel rows due to the memory layout of OLEDs. Pass a src pointer of NULL to use the internal backing buffer<br>
+Send the entire (ram copy) of the frame buffer to the display. If passed a NULL pointer, it will use the internal framebuffer. If neither exists (when using an e-paper device), it will cause a display refresh from the display's own internal RAM. The C++ version allows optionally sending the data to the display without causing a refresh (on e-paper displays).<br>
+(C method):<br>
 `void obdDumpBuffer(OBDISP *pOBD, uint8_t *pBuffer);`<br>
+(C++ method):<br>
+`void display(bool bRefresh = true);`<br><br>
 
 Write a single row of pixels to a Sharp Memory LCD. This function is only for memory LCDs since they must be updated a whole line at a time. The number of bytes in the buffer **must** be equal to the display width divided by 8. For example. For the 400x240 LCD, you must provide 50 bytes of pixel data (an entire line) when you use this function. This limit is due to the way the Sharp LCDs work and cannot be changed.The bytes are laid out left to right with the MSB on the left. For example, pixel 0 of the line is bit 7 (0x80) of the first byte. The data is sent directly to the LCD and does not modify the back buffer.<br>
+(C method only):<br>
 `void obdWriteLCDLine(OBDISP *pOBD, uint8_t *pBuffer, int iLine);`<br>
 
 Render a sprite/rectangle of pixels from a provided buffer to the display. The row values refer to byte rows, not pixel rows due to the memory layout of OLEDs.<br>
 Returns 0 for success, -1 for invalid parameter<br>
-
+(C method):<br>
 `int obdDrawGFX(OBDISP *pOBD, uint8_t *pSrc, int iSrcCol, int iSrcRow, int iDestCol, int iDestRow, int iWidth, int iHeight, int iSrcPitch);`<br>
+(C++ method):<br>
+`int drawGFX(uint8_t *pSrc, int iSrcCol, int iSrcRow, int iDestCol, int iDestRow, int iWidth, int iHeight, int iSrcPitch);`<br><br>
 
 Draw a line between 2 points<br>
+(C method):<br>
 `void obdDrawLine(OBDISP *pOBD, int x1, int y1, int x2, int y2, uint8_t ucColor, int bRender);`<br>
-
-Play a frame of animation data. The animation data is assumed to be encoded for a full frame of the display. Given the pointer to the start of the compressed data, it returns the pointer to the start of the next frame. Frame rate control is up to the calling program to manage. When it finishes the last frame, it will start again from the beginning.<br>
-
-`uint8_t * obdPlayAnimFrame(OBDISP *pOBD, uint8_t *pAnimation, uint8_t *pCurrent, int iLen);`<br>
+(C++ method):<br>
+`void drawLine(int x1, int y1, int x2, int y2, uint8_t ucColor);`<br><br>
 
 Scroll the internal buffer by 1 scanline (up/down), width is in pixels, lines is group of 8 rows.<br>
 Returns 0 for success, -1 for invalid parameter<br>
-
+(C method):<br>
 `int obdScrollBuffer(OBDISP *pOBD, int iStartCol, int iEndCol, int iStartRow, int iEndRow, int bUp);`<br>
+(C++ method):<br>
+`int scrollBuffer(int iStartCol, int iEndCol, int iStartRow, int iEndRow, int bUp);`<br><br>
 
 Draw a sprite of any size in any position. If it goes beyond the left/right or top/bottom edges, it's trimmed to show the valid parts. This function requires a back buffer to be defined. The priority color (0 or 1) determines which color is painted when a 1 is encountered in the source image; e.g. when 0, the input bitmap acts like a mask to clear the destination where bits are set.<br>
-
+(C method):<br>
 `void obdDrawSprite(OBDISP *pOBD, uint8_t *pSprite, int cx, int cy, int iPitch, int x, int y, uint8_t iPriority);`<br>
+(C++ method):<br>
+`void drawSprite(uint8_t *pSprite, int cx, int cy, int iPitch, int x, int y, uint8_t iPriority);`<br><br>
 
 Draw a 16x16 tile in any of 4 rotated positions. Assumes input image is laid out like "normal" graphics with the MSB on the left and 2 bytes per line. On AVR, the source image is assumed to be in FLASH memory. The function can draw the tile on byte boundaries, so the x value can be from 0 to 112 and y can be from 0 to 6.
-
+(C method):<br>
 `void obdDrawTile(OBDISP *pOBD, const uint8_t *pTile, int x, int y, int iRotation, int bInvert, int bRender);`<br>
+(C++ method):<br>
+`drawTile(const uint8_t *pTile, int x, int y, int iRotation, int bInvert, int bRender);`<br><br>
 
 Draw an outline or filled ellipse. If the X and Y radius are equal, it will draw a perfect circle.<br>
 
