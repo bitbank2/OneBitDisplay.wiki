@@ -10,8 +10,7 @@ I2C pins: The default pins for your Arduino board<br>
 I2C address: determined automatically at run time (0x3c or 0x3d)<br>
 I2C speed: 400Kbs (the max default of older controllers)<br>
 I2C wire mode: hardware I2C (as opposed to bit-banging)<br><br>
-
-The C init function requires these values to be specified explicitly:<br>
+The C init function requires these values to be specified explicitly, but you can use the value -1 to tell OBD to use the same defaults as above:<br>
 
 **int obdI2CInit(OBDISP *pOBD, int iType, int iAddr, int bFlip, int bInvert, int bWire, int sda, int scl, int reset, int32_t iSpeed)**<br>
 **pOBD** - Pointer to a OBDISP structure. This holds the unique info for your display. The OneBitDisplay library can manage any number of displays simultaneously, so your MCU can control one or more at a time.<br>
@@ -31,7 +30,7 @@ So, here's a simple example of initializing a 128x64 OLED connected to the defau
 `obdI2CInit(&obd, OLED_128x64, -1, 0, 0, 1, -1, -1, -1, 400000L);`<br>
 
 ### Text and Drawing Functions
-OneBitDisplay comes with a set of built-in fixed fonts and supports drawing Adafruit_GFX format bitmap fonts. This allows a wide variety of use cases. Currently, the Adafruit format fonts can only be used with a back buffer, but this may change in the near future. They can be drawn on any pixel boundary and support partial display (clipping). The built-in fixed fonts can be drawn directly on the display or to a back buffer (or both), but only allow drawing them on byte boundaries (any pixel column, but only on rows in 8 pixel groups). For the fixed fonts, there are some advanced features present such as fine horizontal scrolling and delayed rendering. Here's the fixed font drawing function:<br>
+OneBitDisplay comes with a set of built-in fixed fonts and also supports drawing Adafruit_GFX format bitmap fonts. This allows a wide variety of use cases. They can be drawn on any pixel boundary and support partial display (clipping). The built-in fixed fonts can be drawn directly on the display or to a back buffer (or both), but only allow drawing them on byte boundaries (any pixel column, but only on rows in 8 pixel groups). For the fixed fonts, there are some advanced features present such as fine horizontal scrolling and delayed rendering (cacheing of small writes into larger blocks). For C++, use the setFont() and setFreeFont() methods to choose the font, then the print or drawString() methods. For C, here's the fixed font drawing function:<br>
 **int obdWriteString(OBDISP *pOBD, int iScrollX, int x, int y, char *szMsg, int iSize, int bInvert, int bRender)**<br>
 **pOBD** - Pointer to a OBDISP structure<br>
 **iScrollX** - A scroll offset representing the number of pixels to scroll the text to the left. For example, if the 8x8 font is used and this value is 4, then the left half of the first character will not be visible.<br>
@@ -54,4 +53,4 @@ Here's an example of writing some text in a custom font:<br>
 `obdWriteStringCustom(&obd, (GFXfont *)&FreeSerif12pt7b, 0, 16, (char *)"Hello World",1);`<br>
 
 ### Sharp Memory LCDs
-Due to the way that these LCDs manage memory, it's not possible to update anything less than an entire row at a time. For this reason, all of the drawing functions (e.g. text, circles, lines) will only function if you define a back buffer for your display. The drawing functions will only draw into memory and not update the display. When you are ready to display your content, you must call `obdDumpBuffer()`. If your MCU doesn't have enough memory to allocate a back buffer, there is another option. The `obdWriteLCDLine()` function allows you to write a single line of pixels at a time without needing an entire back buffer. For the 400x240 LCD you only need to provide 50 bytes of pixels at a time.<br>
+Due to the way that these LCDs manage memory, it would require a lot of extra code to support memoryless access. For this reason, all of the drawing functions (e.g. text, circles, lines) will only function if you define a back buffer for your display. The drawing functions will only draw into memory and not update the display. When you are ready to display your content, you must call `obdDumpBuffer()`. If your MCU doesn't have enough memory to allocate a back buffer, there is another option. The `obdWriteLCDLine()` function allows you to write a single line of pixels at a time without needing an entire back buffer. For the 400x240 LCD you only need to provide 50 bytes (400 horizontal pixels) at a time.<br>
