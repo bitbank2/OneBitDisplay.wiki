@@ -1,17 +1,17 @@
 ### A few tips for getting started with the OneBitDisplay library
-One of the most frequently asked questions is - "Why isn't there a true print function included in the library?" Many display libraries include a print/printf/println function to mimic the features of the Arduino Serial library. The reason I didn't include it is because it goes against one of the goals of the library - small code size. By adding a formatted print function, it would necessarily add a dependency on printf() or I would need to write similar code. If you need to print formatted output of numbers, strings, etc, you can do it like this:
 
-`char szTemp[32];`<br>
-`sprintf(szTemp, "My value = %d", myValue);`<br>
-`obdWriteString(&obd, 0,0,0, szTemp, FONT_NORMAL, 0 1);`<br>
-
-The printf() functions in the C runtime library are pretty large and I didn't want them to be a forced dependency within OneBitDisplay.
- 
-### What do the render flag and "back buffer" mean?
-Microcontrollers often have meager resources available (RAM/ROM) and one of the goals of OneBitDisplay is to minimize the size of the code, font data and RAM usage. The majority of serial (I2C/SPI) displays are write-only; this means that we can't read back the data after it's written. For some operations (e.g. drawing lines) the new pixels need to be combined with the existing pixels on the display. If we're unable to read the display memory, how can we combine new and old pixels? The answer is to create a "back buffer" which has a copy of the display memory in our local memory. A 128x64 1 bit per pixel display needs (128x64)/8 = 1024 bytes. On the simplest of MCUs (ATtiny series), they usually have less than that amount of RAM. This means that we can't keep a copy of the display in memory and are limited to write-only operations such as drawing text which overwrites the background pixels. On 'larger' MCUs like the ARM Cortex-M, ESP32 and newer AVRs, there is enough RAM to keep a copy of the back buffer. This brings us back to the render flag. On systems which support a back buffer, it can be a speed advantage to prepare your drawing in memory, then write it to the display at a later time. The OneBitDisplay functions support this option through the render flag. Setting the render flag to true (1) tells the library to transmit the data immediately to the display (and keep a copy in memory if there is a back buffer). If you do operations with the render flag set to false (0), they'll only occur on the back buffer and when you're ready to display it, call the obdDumpBuffer() function.
+### First time use
+After initializing the display (OLED, LCD or e-paper), the OBD library starts in a memoryless state. This means that there is no memory reserved to hold a copy of the display image. In this state, some operations will work and others will not. An attempt to use a function that cannot work in this mode will return OBD_ERROR_NO_MEMORY. An example of operations that will work are drawing text. The text is sent as whole bytes (8 rows or columns) directly to the display's internal memory. Most displays only allow writing into the internal RAM, not reading it back so writing individual pixels isn't really possible - older data occupying the same byte will be overwritten. This memoryless state is useful for when you only need to use a limited set of features or if your microcontroller doesn't have enough RAM to hold the entire display. To use all of the features of OBD, you will need to provide or ask OBD to allocate a display buffer. This is a memory area to hold the pixels of the entire display. For example, a 128x64 OLED has 8192 pixels which occupy 1024 bytes. If you ask OBD to allocate a back buffer, it will try to allocate 1024 bytes of RAM using malloc(). Once you have a back buffer, the drawing functions can draw into this memory or draw directly onto the display memory depending on the render flag. Any drawing done to the OBD RAM copy of the display is not visible until you ask OBD to "dump/display" it on the physical display.
 
 ### So Many Parameters! - What's the simplest way to get it working?
-The simplest displays to connect use I2C since they only require 2 wires for communication (clock and data). There are still a number of options that need to be specified to get started. Here's the I2C initialization function:
+The simplest displays to connect use I2C since they only require 2 wires for communication (clock and data). There are still a number of options that need to be specified to get started. The Arduino C++ class has default values for all of them:<br>
+Display type: OLED_128x64 (SSD1306 0.96" 128x64)<br>
+I2C pins: The default pins for your Arduino board<br>
+I2C address: determined automatically at run time (0x3c or 0x3d)<br>
+I2C speed: 400Kbs (the max default of older controllers)<br>
+I2C wire mode: hardware I2C (as opposed to bit-banging)<br><br>
+
+The C init function requires these values to be specified explicitly:<br>
 
 **int obdI2CInit(OBDISP *pOBD, int iType, int iAddr, int bFlip, int bInvert, int bWire, int sda, int scl, int reset, int32_t iSpeed)**<br>
 **pOBD** - Pointer to a OBDISP structure. This holds the unique info for your display. The OneBitDisplay library can manage any number of displays simultaneously, so your MCU can control one or more at a time.<br>
